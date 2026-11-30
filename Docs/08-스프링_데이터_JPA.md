@@ -91,3 +91,54 @@ logging.level:
 - `findById(ID)`: 식별자를 기반으로 엔티티를 조회하고 `Optional<T>`으로 반환한다 (내부적으로 `EntityManager.find()` 호출).
 - `getOne(ID)`: 엔티티를 프록시 객체 상태로 조회한다 (내부적으로 `EntityManager.getReference()` 호출).
 - `findAll(...)`: 조건 없이 모든 엔티티를 조회하거나, `Sort` 및 `Pageable` 파라미터를 적용하여 정렬 및 페이징 조회를 수행한다.
+
+## 4. 쿼리 메소드 기능
+
+스프링 데이터 JPA의 핵심 경쟁력은 메서드 이름 기반의 automatic query generation, 리포지토리 정적 JPQL 정의, 페이징과 정렬 처리, 벌크 연산, 그리고 지연 로딩 성능 최적화 기능에 있다.
+
+### 쿼리 메서드 작성의 3가지 패턴
+1. **메서드 이름으로 쿼리 생성**: `findByUsernameAndAgeGreaterThan(String username, int age)`와 같이 지정된 명명 규칙을 해석하여 JPQL을 자동 생성한다.
+   - 지원 키워드: `find…By`, `read…By`, `query…By`, `get…By`, `count…By`, `exists…By`, `delete…By`, `findDistinct`, `findFirst3` 등.
+   - 장점: 엔티티 필드명이 변경되거나 오타가 존재할 경우 애플리케이션 로딩 시점에 컴파일/파싱 오류로 인지할 수 있다.
+2. **JPA NamedQuery 호출**: 엔티티에 `@NamedQuery`를 선언하고 리포지토리에서 호출할 수 있으나 실무에서는 거의 사용되지 않는다.
+3. **`@Query` 어노테이션 (리포지토리 메서드에 쿼리 직접 정의)**: 메서드 상단에 정적 JPQL 구문을 직접 작성하는 방식으로 실무에서 가장 광범위하게 쓰인다.
+   - 장점: 복잡한 조건으로 인해 메서드 이름이 길어지는 한계를 극복하며, 애플리케이션 파싱 시점에 JPQL 오타 및 문법 오류를 완벽히 검증한다.
+
+### 값 및 DTO 조회 기술
+- **단순 값 조회**: `@Query("select m.username from Member m") List<String> findUsernameList();`
+- **DTO 직접 조회**: JPQL의 `new` 생성자 문법을 사용하여 DTO 클래스로 조회 결과를 직접 바인딩한다.
+
+```java
+@Query("select new study.datajpa.dto.MemberDto(m.id, m.username, t.name) from Member m join m.team t")
+List<MemberDto> findMemberDto();
+```
+
+### 파라미터 바인딩 및 반환 타입 메커니즘
+- **파라미터 바인딩**: 위치 기반 파라미터(`?1`)는 위치 변경에 따른 오류 위험이 크므로 항상 `@Param("name")` 형태의 이름 기반 바인딩을 사용한다. `in` 절 조회를 위한 컬렉션 바인딩(`List<String> names`)도 지원한다.
+- **반환 타입 예외 처리**:
+  - `List<Member>`: 결과가 없으면 빈 컬렉션을 반환한다.
+  - `Member` / `Optional<Member>` (단건): 순수 JPA의 `Query.getSingleResult()`는 결과가 없을 시 `NoResultException` 예외를 발생시키지만, 스프링 데이터 JPA는 이 예외를 내부에서 무시하고 대신 `null`을 반환하도록 다루기 쉽게 처리해 준다. 단, 결과가 2건 이상인 경우 `NonUniqueResultException` 예외가 발생한다.
+
+### 페이징과 정렬
+페이징과 정렬 조건 이관을 위해 `Sort` 및 `Pageable` 인터페이스(구현체 `PageRequest.of(page, size, sort)`)를 활용한다.
+
+| 반환 타입 | Count 쿼리 실행 | 반환 데이터 및 활용 목적 |
+| :--- | :--- | :--- |
+| `Page<T>` | **실행함** | 데이터 목록과 함께 전체 데이터 수 및 전체 페이지 수(`totalCount`) 계산 결과 반환. 웹 목록 페이징에 주로 사용. |
+| `Slice<T>` | **실행 안 함** | 추가 count 쿼리 없이 `limit + 1`을 조회하여 다음 페이지 존재 여부만 확인. 모바일 스크롤 UX에 활용. |
+| `List<T>` | **실행 안 함** | 추가 count 쿼리 없이 페이징 처리된 데이터 목록만 반환. |
+
+- **DTO 변환 및 Count 쿼리 분리 최적화**: API 응답 시 엔티티를 직접 반환하지 않고 `Page.map(MemberDto::new)`을 통해 DTO로 변환한다. 카운트 쿼리가 무거운 복잡한 조인 쿼리에서는 `@Query(value = "...", countQuery = "...")` 설정을 사용해 카운트 쿼리의 불필요한 조인을 제거한다.
+- **Spring Boot 3 / Hibernate 6 Left Join 최적화**: 스프링 부트 3 이상(Hibernate 6)에서는 JPQL에 `left join`을 작성하더라도 select절이나 where절에서 조인 대상 엔티티(`Team`)를 전혀 사용하지 않는 경우, 하이버네이트가 의미 없는 `left join`을 제거하는 SQL 최적화를 수행한다. 조인을 반드시 유지하여 연관 데이터를 한 번에 가져오려면 페치 조인(`left join fetch m.team`)을 선언해야 한다.
+
+### 벌크성 수정 쿼리
+벌크성 Update 및 Delete 쿼리를 처리할 때에는 반드시 `@Modifying` 어노테이션을 부여해야 한다.
+
+- **영속성 컨텍스트 초기화 필수**: 벌크 연산은 영속성 컨텍스트를 거치지 않고 DB에 직접 SQL을 전송하므로 쿼리 실행 후 1차 유효 상태가 불일치할 수 있다. 연산 직후 `@Modifying(clearAutomatically = true)` 옵션을 설정하여 영속성 컨텍스트를 자동 초기화해야 안전하다.
+
+### 지연 로딩 최적화 (`@EntityGraph`)
+연관된 엔티티를 N+1 문제 없이 한 번의 SQL로 조회하기 위해 JPQL 페치 조인 대신 간 편하게 `@EntityGraph(attributePaths = {"team"})`을 사용하여 `LEFT OUTER JOIN`으로 객체 그래프를 함께 조회할 수 있다.
+
+### JPA Hint & Lock
+- **JPA Hint**: 하이버네이트 실행 엔진에 제공하는 읽기 전용 힌트로, `@QueryHints(value = @QueryHint(name = "org.hibernate.readOnly", value = "true"))` 설정 시 스냅샷을 생성하지 않아 메모리 사용량을 감소시키고 성능을 향상시킨다.
+- **JPA Lock**: `@Lock(LockModeType.PESSIMISTIC_WRITE)` 어노테이션을 사용하여 데이터베이스 레벨의 비관적 락을 적용한다.
