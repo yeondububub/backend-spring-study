@@ -142,3 +142,29 @@ List<MemberDto> findMemberDto();
 ### JPA Hint & Lock
 - **JPA Hint**: 하이버네이트 실행 엔진에 제공하는 읽기 전용 힌트로, `@QueryHints(value = @QueryHint(name = "org.hibernate.readOnly", value = "true"))` 설정 시 스냅샷을 생성하지 않아 메모리 사용량을 감소시키고 성능을 향상시킨다.
 - **JPA Lock**: `@Lock(LockModeType.PESSIMISTIC_WRITE)` 어노테이션을 사용하여 데이터베이스 레벨의 비관적 락을 적용한다.
+
+## 5. 확장 기능
+
+사용자 정의 리포지토리 구축, 엔티티 감사 정보(Auditing) 자동화, 그리고 스프링 MVC 컨트롤러 계층과의 손쉬운 연동을 지원하는 Web 확장 기능을 활용해 개발 효율성을 높인다.
+
+### 사용자 정의 리포지토리 구현
+QueryDSL, Spring JdbcTemplate 또는 `EntityManager`를 직접 사용하여 공통 인터페이스로 해결하기 어려운 복잡한 동적 쿼리나 전용 리포지토리 코드를 작성할 때 적용한다.
+
+- **작성 과정**:
+  1. 사용자 정의 인터페이스(`MemberRepositoryCustom`) 작성
+  2. 구현 클래스 작성: 스프링 데이터 2.x 이상에서는 `사용자정의인터페이스명 + Impl` (`MemberRepositoryCustomImpl`) 또는 `리포지토리인터페이스명 + Impl` (`MemberRepositoryImpl`) 명명 규칙을 적용하면 스프링 데이터 JPA가 이를 자동으로 스캔하여 빈으로 등록한다.
+  3. 메인 스프링 데이터 JPA 인터페이스에서 사용자 정의 인터페이스를 다중 상속한다.
+
+### Auditing (엔티티 생성/수정 자동 추적)
+엔티티의 생성 일시, 수정 일시, 생성자, 수정자를 자동으로 관리하기 위한 기능이다.
+
+- **기본 설정**: 메인 애플리케이션 또는 설정 클래스에 `@EnableJpaAuditing`을 등록하고, 공통 이력 엔티티 클래스에 `@EntityListeners(AuditingEntityListener.class)` 및 `@MappedSuperclass`를 지정한다.
+- **주요 애노테이션**: `@CreatedDate`, `@LastModifiedDate`, `@CreatedBy`, `@LastModifiedBy`
+- **AuditorAware 빈 등록**: 등록자와 수정자를 추적하기 위하여 `AuditorAware<String>` 빈을 스프링 컨테이너에 정의한다.
+- **도메인 상속 구조 설계**: 실무에서는 대부분의 엔티티에 시간 정보가 필요하므로 `BaseTimeEntity`(등록일, 수정일)를 작성하고, 등록자/수정자가 필요한 엔티티만 이를 상속한 `BaseEntity`를 상속받도록 상속 구조를 분리 구성하는 것이 바람직하다.
+
+### Web 확장 기능
+스프링 MVC 계층에서 데이터 접근 계층을 바인딩하는 연동 편의 기능을 제공한다.
+
+- **도메인 클래스 컨버터**: HTTP 요청 파라미터로 전달된 식별자(ID)를 컨트롤러 파라미터 수준에서 도메인 엔티티 객체로 직접 바인딩한다 (`@GetMapping("/members/{id}") public String findMember(@PathVariable("id") Member member)`). 단, 이 엔티티는 트랜잭션 범위 밖에서 조회된 객체이므로 순수 조회 용도로만 사용해야 한다.
+- **페이징과 정렬의 컨트롤러 바인딩**: 컨트롤러 메서드 파라미터로 `Pageable`을 직접 바인딩받아 쿼리 파라미터(`page`, `size`, `sort`)를 자동 처리하며, `@PageableDefault` 어노테이션으로 개별 메서드의 페이징 기본 사양을 지정할 수 있다.
