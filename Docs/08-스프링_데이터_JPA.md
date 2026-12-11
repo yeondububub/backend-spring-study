@@ -168,3 +168,66 @@ QueryDSL, Spring JdbcTemplate 또는 `EntityManager`를 직접 사용하여 공�
 
 - **도메인 클래스 컨버터**: HTTP 요청 파라미터로 전달된 식별자(ID)를 컨트롤러 파라미터 수준에서 도메인 엔티티 객체로 직접 바인딩한다 (`@GetMapping("/members/{id}") public String findMember(@PathVariable("id") Member member)`). 단, 이 엔티티는 트랜잭션 범위 밖에서 조회된 객체이므로 순수 조회 용도로만 사용해야 한다.
 - **페이징과 정렬의 컨트롤러 바인딩**: 컨트롤러 메서드 파라미터로 `Pageable`을 직접 바인딩받아 쿼리 파라미터(`page`, `size`, `sort`)를 자동 처리하며, `@PageableDefault` 어노테이션으로 개별 메서드의 페이징 기본 사양을 지정할 수 있다.
+
+## 6. 스프링 데이터 JPA 분석
+
+스프링 데이터 JPA의 핵심 공통 인터페이스 구현체인 `SimpleJpaRepository`의 가동 메커니즘과 새로운 엔티티 판단 기준 및 `Persistable` 인터페이스 활용법을 구체적으로 분석한다.
+
+### `SimpleJpaRepository` 구현체 내부 분석
+스프링 데이터 JPA가 제공하는 공통 인터페이스의 실제 구현 클래스는 `SimpleJpaRepository`이다.
+
+- **`@Repository` 적용**: JPA 예외를 스프링의 데이터 접근 추상화 예외 계층(`DataAccessException`)으로 변환 처리한다.
+- **`@Transactional(readOnly = true)` 트랜잭션 전파 및 최적화**:
+  - 기본적으로 읽기 전용 트랜잭션이 클래스 레벨에 걸려 있어 조회 메서드 실행 시 하이버네이트 플러시(Flush)를 생략함으로써 약간의 성능 향상을 도모한다.
+  - 데이터 변경 메서드(`save`, `delete` 등)에는 별도의 `@Transactional`이 적용되어 서비스 계층에 트랜잭션이 없더라도 리포지토리 계층에서 트랜잭션을 시작 및 실행한다.
+
+### `save()` 메서드의 신규 엔티티 판단 및 `Persistable` 구현
+`SimpleJpaRepository`의 `save()` 메서드는 객체의 신규 여부에 따라 저장(`persist`)과 병합(`merge`)을 갈라 실행한다.
+
+```java
+@Transactional
+public <S extends T> S save(S entity) {
+    if (entityInformation.isNew(entity)) {
+        em.persist(entity);
+        return entity;
+    } else {
+        return em.merge(entity);
+    }
+}
+```
+
+- **기본 신규 엔티티(`isNew`) 판단 기준**:
+  - 식별자가 객체(Long 등)인 경우: `null`일 때 신규 엔티티로 판별
+  - 식별자가 기본 타입(long 등)인 경우: `0`일 때 신규 엔티티로 판별
+- **직접 식별자 할당(`@Id`만 사용) 시의 비효율 및 해결책 (`Persistable`)**:
+  - `@GeneratedValue`를 적용하지 않고 개발자가 직접 식별자 값을 할당한 상태에서 `save()`를 호출하면 이미 식별자가 존재하므로 `isNew()`가 false로 동작한다.
+  - 이로 인해 `em.merge()`가 실행되는데, `merge()`는 해당 데이터가 DB에 존재하는지 확인하기 위해 우선 DB Select 쿼리를 실행하므로 심각한 성능 비효율이 발생한다.
+  - **해결 방안**: 엔티티가 `Persistable<ID>` 인터페이스를 구현하고 `isNew()` 판단 로직을 생성일시(`@CreatedDate`) 필드의 `null` 여부로 오버라이딩함으로써 불필요한 `merge()` Select 조회를 차단한다.
+
+```java
+@Entity
+@EntityListeners(AuditingEntityListener.class)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Item implements Persistable<String> {
+
+    @Id
+    private String id;
+
+    @CreatedDate
+    private LocalDateTime createdDate;
+
+    public Item(String id) {
+        this.id = id;
+    }
+
+    @Override
+    public String getId() {
+        return id;
+    }
+
+    @Override
+    public boolean isNew() {
+        return createdDate == null;
+    }
+}
+```
