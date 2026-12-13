@@ -231,3 +231,37 @@ public class Item implements Persistable<String> {
     }
 }
 ```
+
+## 7. 나머지 기능들
+
+스프링 데이터 JPA가 제공하는 기타 고급 기능들의 특징과 실무적 유용성 및 한계는 다음과 같다.
+
+### Specifications (명세)
+도메인 주도 설계(DDD)의 Specification 개념을 JPA Criteria 기반으로 구현한 기능이다. `JpaSpecificationExecutor` 인터페이스를 상속받아 `where()`, `and()`, `or()` 등의 명세를 조합하여 동적 검색 조건을 생성할 수 있다.
+- **실무적 평가**: JPA Criteria API 코드 특유의 복잡성과 읽기 어려운 단점 때문에 유지보수가 불가능에 가깝다. 실무에서는 명세 기능 대신 **QueryDSL**을 사용하는 것이 권장된다.
+
+### Query By Example
+도메인 객체(Probe)와 `ExampleMatcher`를 사용하여 쿼리 조건을 생성하는 추상화 기술이다.
+- **장점**: 도메인 객체를 그대로 활용하며 NoSQL 전환 시에도 인터페이스가 유지된다.
+- **실무적 평가**: 내부 조인(INNER JOIN)만 지원되고 외부 조인(LEFT JOIN)이 불가능하며, 조건 매칭이 지나치게 단순하여 실무의 다변화된 동적 쿼리를 대처할 수 없다 (실무에서는 **QueryDSL** 선호).
+
+### Projections
+엔티티 전체를 조회하지 않고 원하는 필드만 선택(Projection)하여 DTO나 인터페이스 형태로 가져오는 기술이다.
+
+- **인터페이스 기반 Projections**:
+  - Closed Projections: 프로퍼티 getter 형식으로 필드를 지정하며 JPQL SELECT 절 최적화가 동작한다.
+  - Open Projections: `@Value` 및 SpEL 문법을 적용할 수 있으나 DB에서 엔티티 전체를 가져와 계산하므로 SELECT 절 최적화가 이루어지지 않는다.
+- **클래스 기반 및 중첩 Projections**: DTO 생성자 파라미터 매칭을 이용하거나 중첩 인터페이스 구조를 지원한다.
+- **실무적 평가**: 프로젝션 대상이 Root 엔티티인 경우에는 JPQL SELECT 최적화가 유용하지만, Root를 벗어나 조인이 포함되면 모든 필드를 SELECT해서 엔티티로 조회한 다음 계산하므로 최적화 효과가 사라진다. 단순할 때만 제한적으로 사용하고 복잡한 프로젝션은 **QueryDSL**을 사용하는 것이 효과적이다.
+
+### 네이티브 쿼리 (Native Query)
+`@Query(value = "SELECT ...", nativeQuery = true)` 구문을 통해 데이터베이스 고유의 SQL을 직접 실행한다.
+
+```java
+@Query(value = "SELECT m.member_id as id, m.username, t.name as teamName FROM member m left join team t ON m.team_id = t.team_id",
+       countQuery = "SELECT count(*) from member",
+       nativeQuery = true)
+Page<MemberProjection> findByNativeProjection(Pageable pageable);
+```
+
+- **실무적 평가**: 스프링 데이터 Projections와 결합하여 페이징을 처리할 수 있는 이점이 있으나, 애플리케이션 로딩 시점의 문법 검증이 불가하고 동적 쿼리 작성이 어렵다. 복잡한 네이티브 SQL이 필요한 경우에는 **Spring JdbcTemplate**이나 **MyBatis**를 함께 사용하는 것이 바람직하다.
