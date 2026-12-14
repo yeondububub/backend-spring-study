@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>웹 request 스코프와 CGLIB 프록시 위임 · Sequence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sequence · Spring Core</p>
+    <h1>웹 request 스코프와 CGLIB 프록시 위임 흐름</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="spring-core-04-proxy-title spring-core-04-proxy-desc">
+        <title id="spring-core-04-proxy-title">웹 request 스코프와 CGLIB 프록시 위임 흐름</title>
+        <desc id="spring-core-04-proxy-desc">HTTP 요청이 들어오면 싱글톤 컨트롤러가 미리 주입받은 CGLIB 가짜 프록시 객체를 호출하고, 프록시가 현재 요청에 묶인 진짜 request 스코프 MyLogger 빈을 찾아 로직을 위임하는 시퀀스다.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Lifelines -->
+        <line x1="128" y1="92" x2="128" y2="468" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="360" y1="92" x2="360" y2="468" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="600" y1="92" x2="600" y2="468" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="832" y1="92" x2="832" y2="468" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- Activation bars -->
+        <rect x="356" y="140" width="8" height="304" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+        <rect x="596" y="196" width="8" height="204" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="0.8"/>
+        <rect x="828" y="252" width="8" height="108" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+
+        <!-- Messages -->
+        <!-- 1. HTTP Request -->
+        <line x1="128" y1="144" x2="356" y2="144" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="192" y="120" width="104" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="244" y="131" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">GET /LOG-DEMO</text>
+
+        <!-- 2. Controller -> Proxy -->
+        <line x1="364" y1="200" x2="596" y2="200" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="424" y="176" width="112" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="480" y="187" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MYLOGGER.LOG()</text>
+
+        <!-- 3. Proxy -> Real Bean (lookup/create) -->
+        <line x1="604" y1="256" x2="828" y2="256" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="660" y="232" width="112" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="716" y="243" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">LOOKUP / DELEGATE</text>
+
+        <!-- 4. Real Bean -> Proxy (return) -->
+        <line x1="828" y1="356" x2="604" y2="356" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="668" y="332" width="96" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="716" y="343" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">UUID LOGGED</text>
+
+        <!-- 5. Proxy -> Controller (return) -->
+        <line x1="596" y1="396" x2="364" y2="396" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="444" y="372" width="72" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="480" y="383" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">RETURN</text>
+
+        <!-- 6. Controller -> Client (headline success) -->
+        <line x1="356" y1="440" x2="128" y2="440" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <rect x="208" y="416" width="72" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="244" y="427" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">200 OK</text>
+
+        <!-- Actor boxes (top row, y=36, h=56) -->
+        <rect x="48" y="36" width="160" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="48" y="36" width="160" height="56" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+        <text x="128" y="60" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">클라이언트</text>
+        <text x="128" y="78" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">HTTP Request</text>
+
+        <rect x="272" y="36" width="176" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="272" y="36" width="176" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="360" y="60" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">LogDemoController</text>
+        <text x="360" y="78" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">singleton scope</text>
+
+        <rect x="504" y="36" width="192" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="504" y="36" width="192" height="56" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+        <text x="600" y="60" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">MyLogger$$CGLIB</text>
+        <text x="600" y="78" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">proxyMode = TARGET_CLASS</text>
+
+        <rect x="744" y="36" width="176" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="744" y="36" width="176" height="56" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="832" y="60" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">진짜 MyLogger</text>
+        <text x="832" y="78" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">request scope</text>
+
+        <!-- Bottom Legend -->
+        <line x1="48" y1="492" x2="912" y2="492" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+        <line x1="48" y1="516" x2="76" y2="516" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="84" y="520" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">HTTP 요청</text>
+        <line x1="168" y1="516" x2="196" y2="516" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="204" y="520" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">동기 호출</text>
+        <line x1="280" y1="516" x2="308" y2="516" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="316" y="520" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">응답 반환</text>
+        <line x1="392" y1="516" x2="420" y2="516" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <text x="428" y="520" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">최종 성공 응답</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

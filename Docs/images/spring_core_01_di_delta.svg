@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1128" height="504" viewBox="0 0 1128 504" xmlns="http://www.w3.org/2000/svg" data-diagram="architecture-delta" role="img" aria-labelledby="spring-core-01-di-delta-title spring-core-01-di-delta-desc" id="spring_core_01_di_delta-root">
+        <title id="spring-core-01-di-delta-title">AppConfig 도입 전후 의존관계 변화</title>
+        <desc id="spring-core-01-di-delta-desc">OrderServiceImpl이 할인 정책 구현체를 직접 생성하던 구조에서 구성 전담 AppConfig가 구현체를 생성하고 생성자로 주입하는 DI 구조로 전환된 변화를 비교한다.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #spring_core_01_di_delta-root { --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-rule: rgba(45,49,66,0.12);
+      --color-accent: #bf4520;
+      --font-sans: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #spring_core_01_di_delta-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #spring_core_01_di_delta-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#spring_core_01_di_delta-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="spring_core_01_di_delta-arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="spring_core_01_di_delta-arrow-accent" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="1128" height="504" fill="#f5f5f5"/>
+
+        <!-- Panel headers -->
+        <text x="24" y="28" fill="#2d3142" font-size="14" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600">Before</text>
+        <text x="24" y="48" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">DIP · OCP 위반 (직접 생성)</text>
+
+        <text x="408" y="28" fill="#2d3142" font-size="14" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600">Changes</text>
+        <text x="408" y="48" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">컴포넌트 2건 · 관계 3건</text>
+
+        <text x="760" y="28" fill="#2d3142" font-size="14" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600">After</text>
+        <text x="760" y="48" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">관심사 분리 (생성자 DI)</text>
+
+        <path d="M 384 12 V 460 M 744 12 V 460" stroke="#2d3142" stroke-width="1" stroke-opacity="0.12"/>
+
+        <!-- BEFORE SNAPSHOT -->
+        <g data-snapshot="before" transform="translate(24 84)" data-grid="344 352 4">
+          <path data-kind="relationship" data-object-id="r1" data-status="unchanged" data-signature="depends:interface" data-from="order_svc" data-to="policy_iface" d="M 244 64 V 144" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#spring_core_01_di_delta-arrow)"/>
+          <path data-kind="relationship" data-object-id="r2" data-status="removed" data-signature="direct:new" data-from="order_svc" data-to="policy_impl" d="M 152 32 H 64 Q 56 32 56 40 V 296 Q 56 304 64 304 H 152" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#spring_core_01_di_delta-arrow)"/>
+          <path data-kind="relationship" data-object-id="r3" data-status="unchanged" data-signature="implements" data-from="policy_impl" data-to="policy_iface" d="M 244 272 V 208" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#spring_core_01_di_delta-arrow)"/>
+
+          <rect x="252" y="96" width="68" height="16" rx="2" fill="#f5f5f5"/>
+          <text x="256" y="108" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace">r1 · USES</text>
+
+          <rect x="4" y="164" width="112" height="16" rx="2" fill="#f5f5f5"/>
+          <text x="8" y="176" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace">r2 · new() REMOVED</text>
+
+          <rect x="252" y="232" width="68" height="16" rx="2" fill="#f5f5f5"/>
+          <text x="256" y="244" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace">r3 · IMPL</text>
+
+          <g data-kind="component" data-object-id="order_svc" data-status="changed" data-signature="order-service:direct-new">
+            <rect data-role="bounds" x="152" y="0" width="184" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.2" fill-opacity="0.08"/>
+            <path d="M 153 12 V 52" fill="none" stroke="#bf4520" stroke-width="3"/>
+            <text x="164" y="15" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace">~ order_svc · CHANGED</text>
+            <text x="164" y="36" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600">OrderServiceImpl</text>
+            <text x="164" y="52" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">new FixDiscountPolicy()</text>
+          </g>
+
+          <g data-kind="component" data-object-id="policy_iface" data-status="unchanged" data-signature="discount-policy:interface">
+            <rect data-role="bounds" x="152" y="144" width="184" height="64" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1.2" fill-opacity="0.05"/>
+            <text x="164" y="159" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace">= policy_iface</text>
+            <text x="164" y="180" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600">DiscountPolicy</text>
+            <text x="164" y="196" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">interface (role)</text>
+          </g>
+
+          <g data-kind="component" data-object-id="policy_impl" data-status="unchanged" data-signature="discount-policy:impl">
+            <rect data-role="bounds" x="152" y="272" width="184" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+            <text x="164" y="287" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace">= policy_impl</text>
+            <text x="164" y="308" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600">Fix / RateDiscountPolicy</text>
+            <text x="164" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">concrete implementation</text>
+          </g>
+        </g>
+
+        <!-- CHANGES LEDGER -->
+        <text x="408" y="108" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">01</text>
+        <text x="436" y="106" data-change="CHANGED" data-target="order_svc" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">CHANGED · order_svc<tspan x="436" y="128" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" letter-spacing="0">직접 생성 제거 → 생성자 주입 수신</tspan></text>
+        <path d="M 436 144 H 720" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.12"/>
+
+        <text x="408" y="172" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">02</text>
+        <text x="436" y="170" data-change="ADDED" data-target="app_config" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">ADDED · app_config<tspan x="436" y="192" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" letter-spacing="0">객체 생성·연결 전담 AppConfig 도입</tspan></text>
+        <path d="M 436 208 H 720" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.12"/>
+
+        <text x="408" y="236" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">03</text>
+        <text x="436" y="234" data-change="REMOVED" data-target="r2" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">REMOVED · r2<tspan x="436" y="256" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" letter-spacing="0">OrderServiceImpl → 구현체 결합 제거</tspan></text>
+        <path d="M 436 272 H 720" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.12"/>
+
+        <text x="408" y="300" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">04</text>
+        <text x="436" y="298" data-change="ADDED" data-target="r4" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">ADDED · r4<tspan x="436" y="320" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" letter-spacing="0">AppConfig가 구현체 인스턴스 생성</tspan></text>
+        <path d="M 436 336 H 720" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.12"/>
+
+        <text x="408" y="364" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">05</text>
+        <text x="436" y="362" data-change="ADDED" data-target="r5" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">ADDED · r5<tspan x="436" y="384" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" letter-spacing="0">AppConfig가 생성자로 의존관계 주입</tspan></text>
+
+        <!-- AFTER SNAPSHOT -->
+        <g data-snapshot="after" transform="translate(760 84)" data-grid="344 352 4">
+          <path data-kind="relationship" data-object-id="r1" data-status="unchanged" data-signature="depends:interface" data-from="order_svc" data-to="policy_iface" d="M 244 64 V 144" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#spring_core_01_di_delta-arrow)"/>
+          <path data-kind="relationship" data-object-id="r3" data-status="unchanged" data-signature="implements" data-from="policy_impl" data-to="policy_iface" d="M 244 272 V 208" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#spring_core_01_di_delta-arrow)"/>
+          <path data-kind="relationship" data-object-id="r4" data-status="added" data-signature="creates:impl" data-from="app_config" data-to="policy_impl" d="M 64 208 V 296 Q 64 304 72 304 H 152" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#spring_core_01_di_delta-arrow-accent)"/>
+          <path data-kind="relationship" data-object-id="r5" data-status="added" data-signature="injects:constructor" data-from="app_config" data-to="order_svc" d="M 64 144 V 40 Q 64 32 72 32 H 152" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#spring_core_01_di_delta-arrow-accent)"/>
+
+          <rect x="252" y="96" width="68" height="16" rx="2" fill="#f5f5f5"/>
+          <text x="256" y="108" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace">r1 · USES</text>
+
+          <rect x="252" y="232" width="68" height="16" rx="2" fill="#f5f5f5"/>
+          <text x="256" y="244" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace">r3 · IMPL</text>
+
+          <rect x="4" y="68" width="76" height="16" rx="2" fill="#f5f5f5"/>
+          <text x="8" y="80" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace">r5 · INJECT</text>
+
+          <rect x="4" y="252" width="76" height="16" rx="2" fill="#f5f5f5"/>
+          <text x="8" y="264" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace">r4 · CREATE</text>
+
+          <g data-kind="component" data-object-id="app_config" data-status="added" data-signature="app-config:di">
+            <rect data-role="bounds" x="0" y="144" width="128" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.2" fill-opacity="0.08"/>
+            <text x="12" y="159" fill="#bf4520" font-size="7.5" font-family="'Geist Mono', monospace">+ app_config</text>
+            <text x="12" y="180" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600">AppConfig</text>
+            <text x="12" y="196" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">DI container</text>
+          </g>
+
+          <g data-kind="component" data-object-id="order_svc" data-status="changed" data-signature="order-service:constructor-di">
+            <rect data-role="bounds" x="152" y="0" width="184" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+            <path d="M 153 12 V 52" fill="none" stroke="#bf4520" stroke-width="3"/>
+            <text x="164" y="15" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace">~ order_svc · CHANGED</text>
+            <text x="164" y="36" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600">OrderServiceImpl</text>
+            <text x="164" y="52" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">constructor(DiscountPolicy)</text>
+          </g>
+
+          <g data-kind="component" data-object-id="policy_iface" data-status="unchanged" data-signature="discount-policy:interface">
+            <rect data-role="bounds" x="152" y="144" width="184" height="64" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1.2" fill-opacity="0.05"/>
+            <text x="164" y="159" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace">= policy_iface</text>
+            <text x="164" y="180" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600">DiscountPolicy</text>
+            <text x="164" y="196" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">interface (role)</text>
+          </g>
+
+          <g data-kind="component" data-object-id="policy_impl" data-status="unchanged" data-signature="discount-policy:impl">
+            <rect data-role="bounds" x="152" y="272" width="184" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+            <text x="164" y="287" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace">= policy_impl</text>
+            <text x="164" y="308" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600">Fix / RateDiscountPolicy</text>
+            <text x="164" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">concrete implementation</text>
+          </g>
+        </g>
+
+        <!-- Bottom Legend -->
+        <line x1="24" y1="468" x2="1104" y2="468" stroke="#2d3142" stroke-width="1" stroke-opacity="0.12"/>
+        <rect x="24" y="480" width="12" height="12" rx="2" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+        <text x="44" y="490" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">핵심 변경 / 추가</text>
+        <rect x="176" y="480" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="196" y="490" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">유지 구현체</text>
+        <rect x="296" y="480" width="12" height="12" rx="2" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+        <text x="316" y="490" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">추상 인터페이스</text>
+      </svg>
