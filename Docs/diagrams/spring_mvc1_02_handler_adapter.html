@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RequestMappingHandlerAdapter 내부 구조 · Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Spring MVC</p>
+    <h1>ArgumentResolver와 HttpMessageConverter 동작 구조</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="spring-mvc1-02-adapter-title spring-mvc1-02-adapter-desc">
+        <title id="spring-mvc1-02-adapter-title">ArgumentResolver와 HttpMessageConverter 동작 구조</title>
+        <desc id="spring-mvc1-02-adapter-desc">RequestMappingHandlerAdapter가 ArgumentResolver와 ReturnValueHandler를 거쳐 컨트롤러를 호출하고, @RequestBody와 @ResponseBody 처리 시 HttpMessageConverter를 사용하는 구조다.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Arrows drawn first -->
+        <!-- Adapter -> ArgumentResolver (top) -->
+        <path d="M 164 148 V 96 Q 164 88 172 88 H 284" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="180" y="64" width="88" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="224" y="75" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">RESOLVE ARGS</text>
+
+        <!-- Adapter -> Controller (middle straight, focal) -->
+        <line x1="252" y1="184" x2="720" y2="184" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <rect x="432" y="160" width="112" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="488" y="171" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">INVOKE HANDLER</text>
+
+        <!-- Adapter -> ReturnValueHandler (bottom) -->
+        <path d="M 164 220 V 272 Q 164 280 172 280 H 284" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="176" y="288" width="96" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="224" y="299" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">HANDLE RETURN</text>
+
+        <!-- ArgumentResolver -> HttpMessageConverter (right) -->
+        <line x1="484" y1="88" x2="548" y2="88" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <rect x="492" y="64" width="48" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="516" y="75" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">READ()</text>
+
+        <!-- ReturnValueHandler -> HttpMessageConverter (right) -->
+        <line x1="484" y1="280" x2="548" y2="280" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <rect x="492" y="288" width="48" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="516" y="299" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">WRITE()</text>
+
+        <!-- Node: RequestMappingHandlerAdapter -->
+        <rect x="40" y="148" width="212" height="72" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="148" width="212" height="72" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+        <text x="146" y="178" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">RequestMappingHandlerAdapter</text>
+        <text x="146" y="198" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">@RequestMapping adapter</text>
+
+        <!-- Node: ArgumentResolver -->
+        <rect x="284" y="56" width="200" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="284" y="56" width="200" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="384" y="84" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">ArgumentResolver</text>
+        <text x="384" y="102" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">@RequestBody · HttpEntity</text>
+
+        <!-- Node: ReturnValueHandler -->
+        <rect x="284" y="248" width="200" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="284" y="248" width="200" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="384" y="276" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">ReturnValueHandler</text>
+        <text x="384" y="294" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">@ResponseBody · HttpEntity</text>
+
+        <!-- Node: HttpMessageConverter (read) -->
+        <rect x="548" y="56" width="200" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="548" y="56" width="200" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="648" y="84" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">HttpMessageConverter</text>
+        <text x="648" y="102" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">JSON / String → Object</text>
+
+        <!-- Node: HttpMessageConverter (write) -->
+        <rect x="548" y="248" width="200" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="548" y="248" width="200" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="648" y="276" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">HttpMessageConverter</text>
+        <text x="648" y="294" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Object → JSON / String</text>
+
+        <!-- Node: Controller -->
+        <rect x="720" y="152" width="200" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="720" y="152" width="200" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="820" y="180" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">컨트롤러 메서드 실행</text>
+        <text x="820" y="198" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">@RestController / @Controller</text>
+
+        <!-- Bottom Legend -->
+        <line x1="40" y1="364" x2="920" y2="364" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+        <rect x="40" y="380" width="12" height="12" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="60" y="390" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">핵심 핸들러 어댑터</text>
+        <rect x="196" y="380" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="216" y="390" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">파라미터·반환값 처리기</text>
+        <rect x="372" y="380" width="12" height="12" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="392" y="390" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">HTTP 메시지 변환기</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

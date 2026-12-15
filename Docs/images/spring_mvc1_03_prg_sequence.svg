@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="540" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="spring-mvc1-03-prg-title spring-mvc1-03-prg-desc" id="spring_mvc1_03_prg_sequence-root">
+        <title id="spring-mvc1-03-prg-title">PRG (Post / Redirect / Get) 중복 등록 방지 흐름</title>
+        <desc id="spring-mvc1-03-prg-desc">POST 상품 등록 후 302 Redirect를 내려 브라우저가 상품 상세 페이지를 GET으로 다시 요청하게 함으로써 새로고침(F5) 시 중복 등록을 막는 시퀀스다.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #spring_mvc1_03_prg_sequence-root { --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #spring_mvc1_03_prg_sequence-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #spring_mvc1_03_prg_sequence-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#spring_mvc1_03_prg_sequence-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="spring_mvc1_03_prg_sequence-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="spring_mvc1_03_prg_sequence-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="spring_mvc1_03_prg_sequence-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Lifelines -->
+        <line x1="168" y1="92" x2="168" y2="468" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.20"/>
+        <line x1="480" y1="92" x2="480" y2="468" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.20"/>
+        <line x1="792" y1="92" x2="792" y2="468" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.20"/>
+
+        <!-- Activation bars -->
+        <rect x="476" y="136" width="8" height="128" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.06"/>
+        <rect x="788" y="180" width="8" height="44" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.06"/>
+        <rect x="476" y="312" width="8" height="128" fill="#bf4520" stroke="#bf4520" stroke-width="0.8" fill-opacity="0.08"/>
+        <rect x="788" y="356" width="8" height="44" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.06"/>
+
+        <!-- 1. POST /add -->
+        <line x1="168" y1="140" x2="476" y2="140" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#spring_mvc1_03_prg_sequence-arrow-link)"/>
+        <rect x="268" y="116" width="112" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="324" y="127" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">1. POST /ADD</text>
+
+        <!-- 2. save(item) -->
+        <line x1="484" y1="184" x2="788" y2="184" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#spring_mvc1_03_prg_sequence-arrow)"/>
+        <rect x="588" y="160" width="96" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="636" y="171" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">2. SAVE(ITEM)</text>
+
+        <!-- 3. 302 Redirect -->
+        <line x1="476" y1="256" x2="168" y2="256" stroke="#bf4520" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#spring_mvc1_03_prg_sequence-arrow-accent)"/>
+        <rect x="240" y="232" width="168" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="324" y="243" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">3. 302 /ITEMS/{ID}</text>
+
+        <!-- 4. GET /items/{id} -->
+        <line x1="168" y1="316" x2="476" y2="316" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#spring_mvc1_03_prg_sequence-arrow-link)"/>
+        <rect x="252" y="292" width="144" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="324" y="303" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">4. GET /ITEMS/{ID}</text>
+
+        <!-- 5. findById(id) -->
+        <line x1="484" y1="360" x2="788" y2="360" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#spring_mvc1_03_prg_sequence-arrow)"/>
+        <rect x="580" y="336" width="112" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="636" y="347" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">5. FINDBYID(ID)</text>
+
+        <!-- 6. 200 OK (F5 safe) -->
+        <line x1="476" y1="432" x2="168" y2="432" stroke="#bf4520" stroke-width="1.2" marker-end="url(#spring_mvc1_03_prg_sequence-arrow-accent)"/>
+        <rect x="248" y="408" width="152" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="324" y="419" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">6. 200 OK (F5 SAFE)</text>
+
+        <!-- Actor boxes -->
+        <rect x="80" y="36" width="176" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="80" y="36" width="176" height="56" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+        <text x="168" y="60" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">웹 브라우저</text>
+        <text x="168" y="78" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Client</text>
+
+        <rect x="384" y="36" width="192" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="384" y="36" width="192" height="56" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.2" fill-opacity="0.08"/>
+        <text x="480" y="60" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">BasicItemController</text>
+        <text x="480" y="78" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">RedirectAttributes</text>
+
+        <rect x="704" y="36" width="176" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="704" y="36" width="176" height="56" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+        <text x="792" y="60" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">ItemRepository</text>
+        <text x="792" y="78" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Data Store</text>
+
+        <!-- Bottom Legend -->
+        <line x1="80" y1="492" x2="880" y2="492" stroke="#2d3142" stroke-width="1" stroke-opacity="0.12"/>
+        <line x1="80" y1="516" x2="108" y2="516" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#spring_mvc1_03_prg_sequence-arrow-link)"/>
+        <text x="116" y="520" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">HTTP 요청</text>
+        <line x1="204" y1="516" x2="232" y2="516" stroke="#bf4520" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#spring_mvc1_03_prg_sequence-arrow-accent)"/>
+        <text x="240" y="520" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">302 리다이렉트 응답</text>
+        <line x1="384" y1="516" x2="412" y2="516" stroke="#bf4520" stroke-width="1.2" marker-end="url(#spring_mvc1_03_prg_sequence-arrow-accent)"/>
+        <text x="420" y="520" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">최종 GET 응답 (새로고침 안전)</text>
+      </svg>
