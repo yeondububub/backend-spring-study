@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스프링 DataAccessException 자동 예외 변환 · Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Spring DB 1</p>
+    <h1>SQLExceptionTranslator와 DataAccessException 예외 추상화</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="db1-04-ex-title db1-04-ex-desc">
+        <title id="db1-04-ex-title">SQLExceptionTranslator와 DataAccessException 변환 흐름</title>
+        <desc id="db1-04-ex-desc">DB마다 다른 SQLException 오류 코드를 SQLExceptionTranslator가 스프링의 런타임 DataAccessException 계층으로 자동 변환해 서비스 계층의 기술 종속을 끊는 구조다.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Arrows drawn first -->
+        <!-- DB -> Translator -->
+        <line x1="216" y1="156" x2="296" y2="156" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="220" y="132" width="72" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="256" y="143" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CHECKED EX</text>
+
+        <!-- Translator -> NonTransient (top) -->
+        <path d="M 508 140 H 556 Q 564 140 564 132 V 88 Q 564 80 572 80 H 612" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+
+        <!-- Translator -> Transient (bottom) -->
+        <path d="M 508 172 H 556 Q 564 172 564 180 V 224 Q 564 232 572 232 H 612" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- NonTransient -> Service (right) -->
+        <path d="M 796 80 H 816 Q 824 80 824 88 V 140" fill="none" stroke="#bf4520" stroke-width="1.2"/>
+
+        <!-- Transient -> Service (right) -->
+        <path d="M 796 232 H 816 Q 824 232 824 224 V 172" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+
+        <!-- Merged -> Service -->
+        <line x1="824" y1="156" x2="848" y2="156" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+
+        <!-- Node: DB SQLException -->
+        <rect x="40" y="120" width="176" height="72" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="120" width="176" height="72" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="128" y="150" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">DB 벤더 SQLException</text>
+        <text x="128" y="170" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">H2:23505 · MySQL:1062</text>
+
+        <!-- Node: SQLExceptionTranslator (Focal) -->
+        <rect x="296" y="116" width="212" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="296" y="116" width="212" height="80" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+        <text x="402" y="148" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">SQLExceptionTranslator</text>
+        <text x="402" y="168" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">JdbcTemplate / JdbcClient</text>
+        <text x="402" y="184" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">cause 보존 · Runtime 전환</text>
+
+        <!-- Node: NonTransient -->
+        <rect x="612" y="44" width="184" height="72" rx="6" fill="#f5f5f5"/>
+        <rect x="612" y="44" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="704" y="72" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">NonTransient (재시도 불가)</text>
+        <text x="704" y="92" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">DuplicateKey · BadSqlGrammar</text>
+
+        <!-- Node: Transient -->
+        <rect x="612" y="196" width="184" height="72" rx="6" fill="#f5f5f5"/>
+        <rect x="612" y="196" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="704" y="224" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">Transient (일시적 오류)</text>
+        <text x="704" y="244" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">QueryTimeout · LockFailure</text>
+
+        <!-- Node: Service -->
+        <rect x="848" y="120" width="76" height="72" rx="6" fill="#f5f5f5"/>
+        <rect x="848" y="120" width="76" height="72" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+        <text x="886" y="150" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">Service</text>
+        <text x="886" y="170" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">no JDBC</text>
+
+        <!-- Bottom Legend -->
+        <line x1="40" y1="316" x2="920" y2="316" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+        <rect x="40" y="332" width="12" height="12" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="60" y="342" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">스프링 예외 자동 변환기 (RuntimeException 전환)</text>
+        <rect x="352" y="332" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="372" y="342" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">DataAccessException 하위 계층</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
