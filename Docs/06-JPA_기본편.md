@@ -450,11 +450,11 @@ int resultCount = em.createQuery(
 
 ---
 
-## 11. 최신 JPA(Jakarta Persistence 3.1~3.2 / Hibernate 6.x~7.x)와의 차이점
+## 11. 최신 JPA(Jakarta Persistence 3.1–3.2 / Hibernate 6.x–7.x)와의 차이점
 
 영속성 컨텍스트, 변경 감지, 지연 로딩, 페치 조인의 핵심 원리는 그대로지만 최신 JPA 명세와 Hibernate에서는 아래 기능들이 크게 달라졌다.
 
-| 구분 | 기존 강의 기준 (JPA 2.2 / Hibernate 5.x) | 최신 표준 (Jakarta Persistence 3.1~3.2 / Hibernate 6.x~7.x) |
+| 구분 | 기존 강의 기준 (JPA 2.2 / Hibernate 5.x) | 최신 표준 (Jakarta Persistence 3.1–3.2 / Hibernate 6.x–7.x) |
 | --- | --- | --- |
 | **패키지 & Java 표준** | `javax.persistence.*`, Java 8~11 | **`jakarta.persistence.*`**, Java 17+(Jakarta EE 10·11, JPA 3.2) |
 | **독립 실행 설정** | `META-INF/persistence.xml` 파일 필수 | **JPA 3.2**에서 코드 기반 **`PersistenceConfiguration`** 표준 API 추가 (XML 없이 `EntityManagerFactory` 생성 가능) |
