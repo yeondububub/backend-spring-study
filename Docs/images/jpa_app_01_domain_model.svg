@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="400" viewBox="0 0 960 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="jpa-app-01-dm-title jpa-app-01-dm-desc" id="jpa_app_01_domain_model-root">
+        <title id="jpa-app-01-dm-title">jpashop 도메인 모델 관계도</title>
+        <desc id="jpa-app-01-dm-desc">주문(Order) 엔티티를 중심으로 회원(Member), 배송(Delivery), 주문상품(OrderItem), 상품(Item), 카테고리(Category)가 외래 키 주인 관계로 연결된 도메인 모델이다.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #jpa_app_01_domain_model-root { --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #jpa_app_01_domain_model-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #jpa_app_01_domain_model-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#jpa_app_01_domain_model-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="jpa_app_01_domain_model-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="jpa_app_01_domain_model-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Arrows drawn first -->
+        <!-- Order -> Member (left) -->
+        <line x1="276" y1="120" x2="196" y2="120" stroke="#bf4520" stroke-width="1.2" marker-end="url(#jpa_app_01_domain_model-arrow-accent)"/>
+        <rect x="208" y="96" width="56" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="236" y="107" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">N:1 FK</text>
+
+        <!-- Order -> Delivery (down) -->
+        <line x1="364" y1="164" x2="364" y2="232" stroke="#bf4520" stroke-width="1.2" marker-end="url(#jpa_app_01_domain_model-arrow-accent)"/>
+        <rect x="376" y="188" width="56" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="404" y="199" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">1:1 FK</text>
+
+        <!-- OrderItem -> Order (left) -->
+        <line x1="532" y1="120" x2="452" y2="120" stroke="#bf4520" stroke-width="1.2" marker-end="url(#jpa_app_01_domain_model-arrow-accent)"/>
+        <rect x="464" y="96" width="56" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="492" y="107" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">N:1 FK</text>
+
+        <!-- OrderItem -> Item (right) -->
+        <line x1="704" y1="120" x2="764" y2="120" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#jpa_app_01_domain_model-arrow)"/>
+        <rect x="708" y="96" width="52" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="734" y="107" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">N:1 FK</text>
+
+        <!-- Category -> Item (up, dashed N:M caution) -->
+        <line x1="842" y1="232" x2="842" y2="164" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#jpa_app_01_domain_model-arrow)"/>
+        <rect x="780" y="188" width="52" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="806" y="199" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">N:M</text>
+
+        <!-- Node: Member -->
+        <rect x="40" y="80" width="156" height="84" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="80" width="156" height="84" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="118" y="112" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">Member</text>
+        <text x="118" y="132" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">id · name · Address</text>
+        <text x="118" y="148" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">orders (mappedBy)</text>
+
+        <!-- Node: Order (Focal) -->
+        <rect x="276" y="76" width="176" height="88" rx="6" fill="#f5f5f5"/>
+        <rect x="276" y="76" width="176" height="88" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.2" fill-opacity="0.08"/>
+        <text x="364" y="108" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">Order (ORDERS)</text>
+        <text x="364" y="128" fill="#bf4520" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">member_id · delivery_id</text>
+        <text x="364" y="146" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">orderDate · status</text>
+
+        <!-- Node: Delivery -->
+        <rect x="276" y="232" width="176" height="72" rx="6" fill="#f5f5f5"/>
+        <rect x="276" y="232" width="176" height="72" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+        <text x="364" y="262" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">Delivery</text>
+        <text x="364" y="282" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Address · status</text>
+
+        <!-- Node: OrderItem -->
+        <rect x="532" y="80" width="172" height="84" rx="6" fill="#f5f5f5"/>
+        <rect x="532" y="80" width="172" height="84" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="618" y="112" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">OrderItem</text>
+        <text x="618" y="132" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">order_id · item_id</text>
+        <text x="618" y="148" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">orderPrice · count</text>
+
+        <!-- Node: Item -->
+        <rect x="764" y="80" width="156" height="84" rx="6" fill="#f5f5f5"/>
+        <rect x="764" y="80" width="156" height="84" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="842" y="112" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">Item (상속)</text>
+        <text x="842" y="132" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Book · Album · Movie</text>
+        <text x="842" y="148" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">price · stockQuantity</text>
+
+        <!-- Node: Category -->
+        <rect x="764" y="232" width="156" height="72" rx="6" fill="#f5f5f5"/>
+        <rect x="764" y="232" width="156" height="72" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+        <text x="842" y="262" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">Category</text>
+        <text x="842" y="282" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">CATEGORY_ITEM (예제용)</text>
+
+        <!-- Bottom Legend -->
+        <line x1="40" y1="336" x2="920" y2="336" stroke="#2d3142" stroke-width="1" stroke-opacity="0.12"/>
+        <rect x="40" y="352" width="12" height="12" rx="2" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+        <text x="60" y="362" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">핵심 애그리거트 (Order)</text>
+        <rect x="228" y="352" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="248" y="362" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">주요 엔티티</text>
+        <line x1="340" y1="358" x2="368" y2="358" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#jpa_app_01_domain_model-arrow)"/>
+        <text x="376" y="362" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">N:M (실무는 연결 엔티티로 분리)</text>
+      </svg>
