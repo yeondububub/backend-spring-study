@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Where 다중 파라미터 동적 쿼리 구조 · Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Querydsl</p>
+    <h1>Where 다중 파라미터 동적 쿼리와 null 무시 규칙</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="qdsl-02-where-title qdsl-02-where-desc">
+        <title id="qdsl-02-where-title">Where 다중 파라미터 동적 쿼리 구조</title>
+        <desc id="qdsl-02-where-desc">검색 조건 DTO의 필드가 각각 BooleanExpression 메서드로 변환되어 where() 절에 전달되고, null을 반환한 조건은 자동 무시되며 나머지만 AND로 결합되는 구조다.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Arrows drawn first -->
+        <!-- Cond -> usernameEq -->
+        <path d="M 224 140 H 264 Q 272 140 272 132 V 84 Q 272 76 280 76 H 316" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Cond -> teamNameEq -->
+        <line x1="224" y1="156" x2="316" y2="156" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <!-- Cond -> ageGoe -->
+        <path d="M 224 172 H 264 Q 272 172 272 180 V 228 Q 272 236 280 236 H 316" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Predicates -> where() -->
+        <path d="M 520 76 H 556 Q 564 76 564 84 V 140 H 596" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <line x1="520" y1="156" x2="596" y2="156" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M 520 236 H 556 Q 564 236 564 228 V 172 H 596" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+
+        <!-- Node: Condition DTO -->
+        <rect x="40" y="120" width="184" height="72" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="120" width="184" height="72" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+        <text x="132" y="150" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">MemberSearchCondition</text>
+        <text x="132" y="170" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">username · teamName · age</text>
+
+        <!-- Predicate 1 (active) -->
+        <rect x="316" y="48" width="204" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="316" y="48" width="204" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="418" y="72" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">usernameEq("member1")</text>
+        <text x="418" y="90" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">returns BooleanExpression</text>
+
+        <!-- Predicate 2 (null ignored) -->
+        <rect x="316" y="128" width="204" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="316" y="128" width="204" height="56" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.28)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="418" y="152" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">teamNameEq(null)</text>
+        <text x="418" y="170" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">returns null (자동 무시)</text>
+
+        <!-- Predicate 3 (active) -->
+        <rect x="316" y="208" width="204" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="316" y="208" width="204" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="418" y="232" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">ageGoe(20)</text>
+        <text x="418" y="250" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">returns BooleanExpression</text>
+
+        <!-- Result: where() (Focal) -->
+        <rect x="596" y="108" width="324" height="96" rx="6" fill="#f5f5f5"/>
+        <rect x="596" y="108" width="324" height="96" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+        <text x="758" y="140" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">where(조건1, 조건2, 조건3)</text>
+        <text x="758" y="162" fill="#bf4520" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">WHERE username = ? AND age &gt;= ?</text>
+        <text x="758" y="182" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">메서드 재사용 · 조합 가능</text>
+
+        <!-- Bottom Legend -->
+        <line x1="40" y1="316" x2="920" y2="316" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+        <rect x="40" y="332" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="60" y="342" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">유효 조건 (AND 결합)</text>
+        <rect x="216" y="332" width="12" height="12" rx="2" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.28)" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="236" y="342" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">null 반환 조건 (자동 무시)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
