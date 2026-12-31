@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="380" viewBox="0 0 960 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="adv-01-tl-title adv-01-tl-desc" id="adv_01_threadlocal-root">
+        <title id="adv-01-tl-title">싱글톤 공유 필드와 ThreadLocal 비교</title>
+        <desc id="adv-01-tl-desc">공유 필드는 thread-A와 thread-B가 같은 값을 덮어써 동시성 문제가 생기지만, ThreadLocal은 스레드별 전용 저장소를 분리해 안전하며 쓰레드 풀 환경에서는 반드시 remove()로 정리해야 한다.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #adv_01_threadlocal-root { --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #adv_01_threadlocal-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #adv_01_threadlocal-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#adv_01_threadlocal-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="adv_01_threadlocal-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="adv_01_threadlocal-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Left Zone: Shared Field (Problem) -->
+        <rect x="40" y="36" width="380" height="260" rx="8" fill="#2d3142" stroke="#2d3142" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.12"/>
+        <rect x="56" y="40" width="164" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="138" y="49" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">SHARED FIELD (RACE BUG)</text>
+
+        <!-- Right Zone: ThreadLocal (Solution) -->
+        <rect x="452" y="36" width="468" height="260" rx="8" fill="#2d3142" stroke="#2d3142" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.12"/>
+        <rect x="468" y="40" width="188" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="562" y="49" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">THREADLOCAL (ISOLATED)</text>
+
+        <!-- Left arrows -->
+        <path d="M 176 112 H 212 Q 220 112 220 120 V 148 H 244" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#adv_01_threadlocal-arrow)"/>
+        <path d="M 176 224 H 212 Q 220 224 220 216 V 188 H 244" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#adv_01_threadlocal-arrow)"/>
+
+        <!-- Right arrows -->
+        <line x1="596" y1="112" x2="672" y2="112" stroke="#bf4520" stroke-width="1.2" marker-end="url(#adv_01_threadlocal-arrow-accent)"/>
+        <rect x="608" y="88" width="52" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="634" y="99" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SET/GET</text>
+
+        <line x1="596" y1="224" x2="672" y2="224" stroke="#bf4520" stroke-width="1.2" marker-end="url(#adv_01_threadlocal-arrow-accent)"/>
+        <rect x="608" y="200" width="52" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="634" y="211" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SET/GET</text>
+
+        <!-- Left nodes -->
+        <rect x="64" y="84" width="112" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="120" y="116" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">thread-A</text>
+
+        <rect x="64" y="196" width="112" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="120" y="228" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">thread-B</text>
+
+        <rect x="244" y="128" width="152" height="80" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+        <text x="320" y="160" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">공유 필드</text>
+        <text x="320" y="180" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">userA → userB 덮어씀</text>
+
+        <!-- Right nodes -->
+        <rect x="476" y="84" width="120" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="536" y="116" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">thread-A</text>
+
+        <rect x="476" y="196" width="120" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="536" y="228" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">thread-B</text>
+
+        <rect x="672" y="80" width="224" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.2" fill-opacity="0.08"/>
+        <text x="784" y="108" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">thread-A 전용 보관소</text>
+        <text x="784" y="126" fill="#bf4520" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">TraceId(A) · remove() 필수</text>
+
+        <rect x="672" y="192" width="224" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.2" fill-opacity="0.08"/>
+        <text x="784" y="220" fill="#2d3142" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif" font-weight="600" text-anchor="middle">thread-B 전용 보관소</text>
+        <text x="784" y="238" fill="#bf4520" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">TraceId(B) · remove() 필수</text>
+
+        <!-- Bottom Legend -->
+        <line x1="40" y1="320" x2="920" y2="320" stroke="#2d3142" stroke-width="1" stroke-opacity="0.12"/>
+        <rect x="40" y="336" width="12" height="12" rx="2" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+        <text x="60" y="346" fill="#4f5d75" font-size="12" font-family="'Geist', 'Noto Sans KR', sans-serif">스레드별 격리 저장소 (WAS 쓰레드 풀 재사용 시 remove() 미호출하면 다른 사용자 데이터 노출)</text>
+      </svg>
